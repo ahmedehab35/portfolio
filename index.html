@@ -208,7 +208,7 @@ const tcv=$('.tcv');new IntersectionObserver(e=>{const r=e[0];tcv.classList.togg
 const onScroll=()=>{top_.classList.toggle('solid',scrollY>40);up.classList.toggle('off',scrollY<600||scrollY+innerHeight>document.documentElement.scrollHeight-150)};addEventListener('scroll',onScroll,{passive:true});onScroll();
 $('#f').onsubmit=e=>{e.preventDefault();const v=i=>$(i).value.trim();
   const body=(v('#fk')?t('Service')+': '+v('#fk')+'\n\n':'')+v('#fm')+'\n\n'+v('#fn')+(v('#fe')?' ('+v('#fe')+')':'');
-  const a=document.createElement('a');a.href='mailto:ahmed.ehabae2002@gmail.com?subject='+encodeURIComponent(v('#fk')||t('Project enquiry'))+'&body='+encodeURIComponent(body);a.click();
+  const a=document.createElement('a');a.href='mailto:ahmed.ehabae2002@gmail.com?subject='+encodeURIComponent(v('#fk')||t('Project enquiry'))+'&body='+encodeURIComponent(body);window.goMail?goMail(a.href):a.click();
   $('#note').textContent=t('If no email app opened, copy the address and send your message from your inbox.')};
 $$('.tabs button').forEach(b=>b.onclick=()=>{const f=b.dataset.f;$$('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));const cs=$$('.pc'),go=()=>cs.forEach(c=>c.hidden=f!=='all'&&!c.dataset.c.includes(f));cs.forEach((c,i)=>c.style.viewTransitionName='card'+i);$('.top').style.viewTransitionName='top';const v=vt(go),end=()=>cs.forEach(c=>c.style.viewTransitionName='')||($('.top').style.viewTransitionName='');v?v.finished.finally(end).catch(()=>{}):end()});
 /* the phone: every frame comes from the time, so it loops cleanly and can stand still */
@@ -265,5 +265,12 @@ $$('[data-n]').forEach(el=>nio.observe(el));
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 
+<script>
+/* desktop: mailto does nothing when no mail app is set up, so open Gmail compose instead */
+window.goMail=h=>{const u=new URL(h),p=u.searchParams;if(matchMedia('(pointer:coarse)').matches){location.href=h;return}
+ const g='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(decodeURIComponent(u.pathname))+(p.get('subject')?'&su='+encodeURIComponent(p.get('subject')):'')+(p.get('body')?'&body='+encodeURIComponent(p.get('body')):'');
+ const w=window.open(g,'_blank');if(w)w.opener=null;else location.href=h};
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="mailto:"]');if(!a||e.ctrlKey||e.metaKey)return;e.preventDefault();goMail(a.href)},true);
+</script>
 </body>
 </html>
